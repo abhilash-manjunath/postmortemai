@@ -1,0 +1,242 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PostmortemAI API",
+    "version": "0.1.0-beta",
+    "description": "Private beta contract, not a paid production service. Requires an enabled Azure OpenAI deployment and private beta code. Submit authorized sanitized incident notes only; review every draft before publishing."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "The HTTPS origin serving this documentation"
+    }
+  ],
+  "externalDocs": {
+    "description": "Developer integration guide",
+    "url": "/api-docs.html"
+  },
+  "tags": [
+    {
+      "name": "Postmortems",
+      "description": "Stateless incident report generation"
+    }
+  ],
+  "paths": {
+    "/api/postmortem": {
+      "post": {
+        "tags": [
+          "Postmortems"
+        ],
+        "operationId": "generatePostmortem",
+        "summary": "Generate a reviewable Markdown postmortem draft",
+        "description": "Private beta only. No incident persistence. Requires explicit consent; limits: 30-12,000 characters after trimming, 100 non-empty lines, 50,000 UTF-8 bytes total request. Rejects likely credentials. Up to 10 attempts/hour and one active request per warm instance; not a global quota or billing limit. No automatic retries. Provider data handling is separate.",
+        "security": [
+          {
+            "PrivateBetaCode": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostmortemRequest"
+              },
+              "example": {
+                "notes": "14:30 - Deployment of payments-api began\n14:33 - Error rate increased\n14:40 - Rollback completed\nImpact: customer impact unknown",
+                "consent": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generated report draft (not verified)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostmortemResponse"
+                },
+                "example": {
+                  "markdown": "# Incident postmortem - AI-assisted draft\n\n> NOT VERIFIED. Review every statement, source and action before sharing.\n\n## Summary (draft interpretation)\nDeployment followed by rollback; customer impact is unknown.\n\n## Reported facts (unverified input evidence)\n- [Note 1] 14:30 - Deployment of payments-api began\n\n## Hypotheses / possible contributing factors\n- Root cause not established.\n\n## Open questions\n- Confirm customer impact.\n\n## Proposed corrective actions\n- Review deployment metrics.\n\n## Review status\nDraft only; human engineering review required."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON, notes, consent or likely credential detected.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or invalid private beta access code.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body, notes or line count exceeds supported limits.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-instance beta limit reached.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI generation disabled, not configured, or temporarily unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "PrivateBetaCode": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Postmortem-Access-Code",
+        "description": "Private beta shared access code, not an individual production API key. Keep it server-side."
+      }
+    },
+    "schemas": {
+      "PostmortemRequest": {
+        "type": "object",
+        "required": [
+          "notes",
+          "consent"
+        ],
+        "properties": {
+          "notes": {
+            "type": "string",
+            "minLength": 30,
+            "maxLength": 12000,
+            "description": "Authorized, sanitized incident notes. 100 non-empty lines maximum; 30-12,000 characters after trimming; do not include secrets, personal data or confidential logs."
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true,
+            "description": "Explicit confirmation that the caller is authorized to send sanitized notes for AI processing."
+          }
+        }
+      },
+      "PostmortemResponse": {
+        "type": "object",
+        "required": [
+          "markdown"
+        ],
+        "properties": {
+          "markdown": {
+            "type": "string",
+            "description": "Unverified Markdown draft, including source line references, separate hypotheses and proposed actions."
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error. Use HTTP status for application logic."
+          }
+        }
+      }
+    }
+  }
+}
