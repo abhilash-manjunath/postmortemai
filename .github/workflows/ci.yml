@@ -27,6 +27,8 @@ jobs:
           python3 -m json.tool api/package.json > /dev/null
           python3 -m json.tool api/host.json > /dev/null
           node --check api/src/functions/waitlist.js
+          node --check api/src/waitlist.cjs
+          node --check api/src/server.cjs
           node --check api/src/functions/postmortem.js
           node --check api/src/postmortem.cjs
           node --check api/src/paid.cjs

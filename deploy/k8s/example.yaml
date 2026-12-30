@@ -1,0 +1,76 @@
+# Template only. Replace image with the actual ACR image@sha256:digest first.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postmortemai
+  labels:
+    app: postmortemai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: postmortemai
+  template:
+    metadata:
+      labels:
+        app: postmortemai
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postmortemai
+          image: example.azurecr.io/postmortemai:replace-with-published-sha
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: POSTMORTEM_AI_ENABLED
+              value: "false"
+            - name: POSTMORTEM_DEVELOPER_API_ENABLED
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: postmortemai-runtime
+                optional: true
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postmortemai
+spec:
+  type: ClusterIP
+  selector:
+    app: postmortemai
+  ports:
+    - port: 80
+      targetPort: http

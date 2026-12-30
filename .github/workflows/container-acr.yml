@@ -1,0 +1,91 @@
+name: Container CI and ACR Publish
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Build and smoke-test container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit and standalone HTTP tests
+        run: node --test api/test/*.test.cjs
+      - name: Build Linux image
+        run: docker build --platform linux/amd64 --tag postmortemai:ci .
+      - name: Smoke-test complete image
+        run: bash scripts/container-smoke.sh postmortemai:ci
+      - name: Report publishing configuration
+        if: github.ref == 'refs/heads/main' && vars.ACR_PUSH_ENABLED != 'true'
+        run: echo 'ACR publishing is disabled until ACR_PUSH_ENABLED=true and Azure OIDC is configured.' >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish verified image to ACR
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ACR_PUSH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ACR_NAME: ${{ vars.ACR_NAME }}
+      ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate registry configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ACR_NAME" =~ ^[a-zA-Z0-9]{5,50}$ ]] || { echo 'Configure ACR_NAME'; exit 1; }
+          [[ "$ACR_LOGIN_SERVER" =~ ^[a-z0-9][a-z0-9-]*\.azurecr\.io$ ]] || { echo 'Configure the exact Azure ACR login server'; exit 1; }
+          for name in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID; do
+            [[ "${!name}" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]] || { echo "Configure $name"; exit 1; }
+          done
+      - name: Build exact image for publication
+        run: docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag postmortemai:release .
+      - name: Smoke-test exact image before publication
+        run: bash scripts/container-smoke.sh postmortemai:release
+      - name: Sign in to Azure using workload identity
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Login and publish commit-tagged image
+        shell: bash
+        run: |
+          set -euo pipefail
+          az acr login --name "$ACR_NAME" --only-show-errors
+          image="$ACR_LOGIN_SERVER/postmortemai:sha-$GITHUB_SHA"
+          docker tag postmortemai:release "$image"
+          docker push "$image"
+          docker buildx imagetools inspect "$image" | tee registry-manifest.txt
+          {
+            echo '### Published container'
+            echo "Image: $image"
+            echo 'Registry manifest:'
+            cat registry-manifest.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove registry credentials
+        if: always()
+        run: |
+          if [[ -n "$ACR_LOGIN_SERVER" ]]; then docker logout "$ACR_LOGIN_SERVER" || true; fi
