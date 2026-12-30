@@ -4,7 +4,7 @@ A responsive static landing page for an AI-assisted incident postmortem service.
 
 ## Current status
 
-**Early MVP.** The incident report demo uses local deterministic formatting; AI generation, authentication, and payments are not connected. An Azure Functions-backed early-access waitlist is implemented on a feature branch; it requires Azure Table Storage configuration before signups can be persisted. Prices are hypothetical.
+**Early MVP.** The early-access waitlist is backed by Azure Functions and Azure Table Storage. A stateless AI-assisted report generator is implemented as a private beta, disabled until configured. A local deterministic preview remains available. Authentication, persistent report history and payments are future milestones. Prices are hypothetical.
 
 ## Run locally
 
@@ -17,4 +17,4 @@ See [WAITLIST-SETUP.md](WAITLIST-SETUP.md) for the API and storage provisioning 
 
 ## Security
 
-The demo processes notes entirely within the browser, but never paste secrets or sensitive incident data into untrusted tools. The production application needs authentication, validated AI outputs, and secure data handling.
+The local preview processes notes entirely in the browser. The private AI beta sends explicitly consented sanitized notes to an approved Azure OpenAI deployment; no incident storage is implemented. Never submit secrets or confidential data. Review every claim before sharing. See [AI-SETUP.md](AI-SETUP.md) for activation, safety, quota and testing details.
