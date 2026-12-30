@@ -1,0 +1,19 @@
+# Allow only files needed for the build. Never include local settings, keys or Git metadata.
+**
+!Dockerfile
+!api/
+!api/package.json
+!container/
+!container/package-lock.json
+!api/src/
+!api/src/server.cjs
+!api/src/waitlist.cjs
+!api/src/validation.cjs
+!api/src/postmortem.cjs
+!api/src/paid.cjs
+!index.html
+!api-docs.html
+!api-docs.js
+!postmortem.js
+!openapi.json
+!favicon.svg

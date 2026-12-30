@@ -14,6 +14,10 @@ Open `index.html`, or run `python3 -m http.server 8080` and visit http://localho
 
 See [API documentation](api-docs.html) for request and response examples, private-beta authentication, usage limits, secure Python and Node.js integration examples, and planned paid API access. The [OpenAPI 3.1 contract](openapi.json) describes both the beta and gated v1 endpoints; it does not advertise an active subscription. See [DEVELOPER-SETUP.md](DEVELOPER-SETUP.md) for operator provisioning and limitations.
 
+## Docker and Kubernetes
+
+The full site and HTTP API can also run in a non-root Node.js 22 Docker image. [Container and ACR setup](CONTAINER-SETUP.md) documents the independent GitHub Actions build/publish pipeline, runtime settings and a future Kubernetes deployment template. The current Azure Static Web Apps workflow remains intact.
+
 ## Azure Static Web Apps
 
 Production deployment uses `.github/workflows/ci.yml`, with PR validation and deployment from `main`.
