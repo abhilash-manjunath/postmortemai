@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "PostmortemAI API",
-    "version": "0.1.0-beta",
-    "description": "Private beta contract, not a paid production service. Requires an enabled Azure OpenAI deployment and private beta code. Submit authorized sanitized incident notes only; review every draft before publishing."
+    "version": "0.2.0-preview",
+    "description": "Private beta and gated developer v1 contracts. No live paid subscription. Submit authorized sanitized incident notes only; review every draft before publishing."
   },
   "servers": [
     {
@@ -181,6 +181,268 @@
           }
         }
       }
+    },
+    "/api/v1/postmortem": {
+      "post": {
+        "tags": [
+          "Postmortems"
+        ],
+        "operationId": "generateDeveloperPostmortem",
+        "summary": "Generate a reviewable Markdown postmortem draft",
+        "description": "Gated v1 developer route. Organization entitlement and monthly UTC attempt quota required. Counts admitted attempts even if generation fails; no idempotency guarantee. Temporary per-instance guard also applies. No incident persistence; provider data handling is separate.",
+        "security": [
+          {
+            "DeveloperKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostmortemRequest"
+              },
+              "example": {
+                "notes": "14:30 - Deployment of payments-api began\n14:33 - Error rate increased\n14:40 - Rollback completed\nImpact: customer impact unknown",
+                "consent": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generated report draft (not verified)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostmortemResponse"
+                },
+                "example": {
+                  "markdown": "# Incident postmortem - AI-assisted draft\n\n> NOT VERIFIED. Review every statement, source and action before sharing.\n\n## Summary (draft interpretation)\nDeployment followed by rollback; customer impact is unknown.\n\n## Reported facts (unverified input evidence)\n- [Note 1] 14:30 - Deployment of payments-api began\n\n## Hypotheses / possible contributing factors\n- Root cause not established.\n\n## Open questions\n- Confirm customer impact.\n\n## Proposed corrective actions\n- Review deployment metrics.\n\n## Review status\nDraft only; human engineering review required."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON, notes, consent or likely credential detected.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or revoked API key.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Organization entitlement expired.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body, notes or line count exceeds supported limits.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Organization monthly attempt quota or temporary rate limit reached.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Developer API or AI disabled, storage unavailable or generation failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usage": {
+      "get": {
+        "operationId": "getDeveloperUsage",
+        "summary": "Get organization usage for the current UTC month",
+        "security": [
+          {
+            "DeveloperKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Organization usage; this request does not consume quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                },
+                "example": {
+                  "month": "2026-12",
+                  "attempts": 3,
+                  "limit": 100,
+                  "remaining": 97,
+                  "activeUntil": "2027-01-01T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or revoked API key.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Organization entitlement expired.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Developer API disabled or storage temporarily unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -190,6 +452,11 @@
         "in": "header",
         "name": "X-Postmortem-Access-Code",
         "description": "Private beta shared access code, not an individual production API key. Keep it server-side."
+      },
+      "DeveloperKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Organization-specific key. Store securely server-side; never use in browser bundles."
       }
     },
     "schemas": {
@@ -234,6 +501,39 @@
           "message": {
             "type": "string",
             "description": "Human-readable error. Use HTTP status for application logic."
+          }
+        }
+      },
+      "UsageResponse": {
+        "type": "object",
+        "required": [
+          "month",
+          "attempts",
+          "limit",
+          "remaining",
+          "activeUntil"
+        ],
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeUntil": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }
