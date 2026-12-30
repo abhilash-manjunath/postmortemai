@@ -10,6 +10,10 @@ A responsive static landing page for an AI-assisted incident postmortem service.
 
 Open `index.html`, or run `python3 -m http.server 8080` and visit http://localhost:8080.
 
+## Developer API
+
+See [API documentation](api-docs.html) for request and response examples, private-beta authentication, usage limits, secure Python and Node.js integration examples, and planned paid API access. The [OpenAPI 3.1 contract](openapi.json) describes the implemented beta endpoint; it does not advertise an active subscription.
+
 ## Azure Static Web Apps
 
 Production deployment uses `.github/workflows/ci.yml`, with PR validation and deployment from `main`.

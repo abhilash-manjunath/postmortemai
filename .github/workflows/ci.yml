@@ -30,6 +30,10 @@ jobs:
           node --check api/src/functions/postmortem.js
           node --check api/src/postmortem.cjs
           node --check postmortem.js
+          test -s api-docs.html
+          test -s openapi.json
+          python3 -m json.tool openapi.json > /dev/null
+          node --check api-docs.js
           node --test api/test/*.test.cjs
           test -s staticwebapp.config.json
           python3 -m json.tool staticwebapp.config.json > /dev/null
