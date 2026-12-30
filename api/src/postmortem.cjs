@@ -38,7 +38,7 @@ function validationError(message, status = 400) {
 
 // This is a conservative tripwire, not a data-loss prevention system.
 function containsLikelySecret(notes) {
-  return /-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|(?:\b(?:password|passwd|secret|api[_ -]?key|access[_ -]?token|client[_ -]?secret|connection[_ -]?string)\b\s*[:=]\s*["']?[A-Za-z0-9+/_.=-]{8,})|\b(?:Bearer\s+[A-Za-z0-9._~+/=-]{15,}|AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{16,})/i.test(notes);
+  return /-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|(?:\b(?:password|passwd|secret|api[_ -]?key|access[_ -]?token|client[_ -]?secret|connection[_ -]?string)\b\s*[:=]\s*["']?[A-Za-z0-9+/_.=-]{8,})|\b(?:Bearer\s+[A-Za-z0-9._~+/=-]{15,}|AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{16,}|pm_[a-z0-9-]{1,40}_[a-f0-9]{16}_[A-Za-z0-9_-]{43})/i.test(notes);
 }
 function validateIncident(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return validationError('Invalid request.');
@@ -52,19 +52,24 @@ function validateIncident(value) {
   return { ok: true, lines };
 }
 
-function readConfig(env = process.env) {
+function readModelConfig(env = process.env) {
   if (env.POSTMORTEM_AI_ENABLED !== 'true') return null;
   const key = env.AZURE_OPENAI_API_KEY;
   const model = env.AZURE_OPENAI_DEPLOYMENT;
-  const betaCode = env.POSTMORTEM_BETA_CODE;
-  if (!key || !model || typeof betaCode !== 'string' || betaCode.length < 16 || betaCode.length > 256) return null;
+  if (!key || !model) return null;
   try {
     const url = new URL(env.AZURE_OPENAI_ENDPOINT);
     if (url.protocol !== 'https:' || !/^[a-z0-9-]+\.openai\.azure\.com$/i.test(url.hostname) ||
         url.port || url.username || url.password || url.search || url.hash ||
         !['/', '/openai/v1', '/openai/v1/'].includes(url.pathname)) return null;
-    return { endpoint: url.origin + '/openai/v1/chat/completions', key, model, betaCode };
+    return { endpoint: url.origin + '/openai/v1/chat/completions', key, model };
   } catch { return null; }
+}
+function readConfig(env = process.env) {
+  const model = readModelConfig(env);
+  const betaCode = env.POSTMORTEM_BETA_CODE;
+  if (!model || typeof betaCode !== 'string' || betaCode.length < 16 || betaCode.length > 256) return null;
+  return { ...model, betaCode };
 }
 function authorize(code, expected) {
   if (typeof code !== 'string' || code.length > 256 || !code || typeof expected !== 'string') return false;
@@ -175,6 +180,21 @@ async function generateDraft(lines, config, { fetchImpl = globalThis.fetch, time
 function reply(status, jsonBody, extraHeaders = {}) {
   return { status, jsonBody, headers: { 'Cache-Control': 'no-store', ...extraHeaders } };
 }
+async function validateRequest(request) {
+  if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
+    return validationError('Send JSON.', 415);
+  }
+  const length = Number(request.headers.get('content-length'));
+  if (Number.isFinite(length) && length > MAX_BODY_BYTES) return validationError('Request too large.', 413);
+  let body;
+  try {
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) return validationError('Request too large.', 413);
+    body = JSON.parse(raw);
+  } catch { return validationError('Invalid JSON.'); }
+  const incident = validateIncident(body);
+  return incident;
+}
 // Dependency injection makes the handler testable without Azure or paid requests.
 function makeHandler({ getConfig = readConfig, limiter = makeLimiter(), generate = generateDraft } = {}) {
   return async request => {
@@ -183,18 +203,7 @@ function makeHandler({ getConfig = readConfig, limiter = makeLimiter(), generate
     if (!authorize(request.headers.get('x-postmortem-access-code'), config.betaCode)) {
       return reply(403, { message: 'A valid private beta access code is required.' });
     }
-    if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
-      return reply(415, { message: 'Send JSON.' });
-    }
-    const length = Number(request.headers.get('content-length'));
-    if (Number.isFinite(length) && length > MAX_BODY_BYTES) return reply(413, { message: 'Request too large.' });
-    let body;
-    try {
-      const raw = await request.text();
-      if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) return reply(413, { message: 'Request too large.' });
-      body = JSON.parse(raw);
-    } catch { return reply(400, { message: 'Invalid JSON.' }); }
-    const incident = validateIncident(body);
+    const incident = await validateRequest(request);
     if (!incident.ok) return reply(incident.status, { message: incident.message });
     const release = limiter.acquire();
     if (!release) return reply(429, { message: 'Beta generation limit reached. Try again later.' });
@@ -208,4 +217,4 @@ function makeHandler({ getConfig = readConfig, limiter = makeLimiter(), generate
     }
   };
 }
-module.exports = { validateIncident, readConfig, authorize, makeLimiter, validateDraft, renderDraft, generateDraft, makeHandler };
+module.exports = { validateIncident, validateRequest, readModelConfig, readConfig, reply, authorize, makeLimiter, validateDraft, renderDraft, generateDraft, makeHandler };

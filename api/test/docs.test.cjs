@@ -57,3 +57,16 @@ test('homepage and documentation provide working local and public repo destinati
   }
   assert.ok(docs.includes('src="api-docs.js"'));
 });
+
+test('developer v1 contract and favicon match the implemented routes', () => {
+  const v1 = spec.paths['/api/v1/postmortem'].post;
+  assert.equal(spec.components.securitySchemes.DeveloperKey.scheme, 'bearer');
+  assert.deepEqual(v1.security, [{ DeveloperKey: [] }]);
+  assert.deepEqual(Object.keys(v1.responses).sort(), ['200','400','401','403','413','415','429','503']);
+  assert.deepEqual(spec.paths['/api/v1/usage'].get.security, [{ DeveloperKey: [] }]);
+  assert.match(read('api/src/functions/developer.js'), /route: 'v1\/postmortem'/);
+  assert.match(read('api/src/functions/developer.js'), /route: 'v1\/usage'/);
+  assert.match(docs, /\/api\/v1\/usage/);
+  for (const html of [home, docs]) assert.match(html, /rel="icon" type="image\/svg\+xml" href="favicon.svg"/);
+  assert.match(read('favicon.svg'), /viewBox="0 0 64 64"/);
+});

@@ -4,7 +4,7 @@ A responsive static landing page for an AI-assisted incident postmortem service.
 
 ## Current status
 
-**Early MVP.** The early-access waitlist is backed by Azure Functions and Azure Table Storage. A stateless AI-assisted report generator is implemented as a private beta, disabled until configured. A local deterministic preview remains available. Authentication, persistent report history and payments are future milestones. Prices are hypothetical.
+**Early MVP.** The early-access waitlist is backed by Azure Functions and Azure Table Storage. A stateless AI-assisted report generator is implemented as a private beta, disabled until configured. A local deterministic preview remains available. A separate developer v1 API supports organization keys, manually provisioned entitlements and persistent monthly attempt quotas; it is disabled by default. Persistent report history and payments are future milestones. Prices are hypothetical.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Open `index.html`, or run `python3 -m http.server 8080` and visit http://localho
 
 ## Developer API
 
-See [API documentation](api-docs.html) for request and response examples, private-beta authentication, usage limits, secure Python and Node.js integration examples, and planned paid API access. The [OpenAPI 3.1 contract](openapi.json) describes the implemented beta endpoint; it does not advertise an active subscription.
+See [API documentation](api-docs.html) for request and response examples, private-beta authentication, usage limits, secure Python and Node.js integration examples, and planned paid API access. The [OpenAPI 3.1 contract](openapi.json) describes both the beta and gated v1 endpoints; it does not advertise an active subscription. See [DEVELOPER-SETUP.md](DEVELOPER-SETUP.md) for operator provisioning and limitations.
 
 ## Azure Static Web Apps
 

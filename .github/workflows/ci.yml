@@ -29,6 +29,10 @@ jobs:
           node --check api/src/functions/waitlist.js
           node --check api/src/functions/postmortem.js
           node --check api/src/postmortem.cjs
+          node --check api/src/paid.cjs
+          node --check api/src/functions/developer.js
+          node --check api/scripts/developer-admin.cjs
+          test -s favicon.svg
           node --check postmortem.js
           test -s api-docs.html
           test -s openapi.json
