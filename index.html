@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d17">
+<meta name="description" content="Turn incident timelines and notes into clear, blameless postmortem drafts in minutes.">
+<title>PostmortemAI — Less writing. More learning.</title>
+<style>
+:root{color-scheme:dark;--bg:#090d17;--panel:#111a2b;--panel2:#172238;--text:#e9f0fc;--muted:#97a6c0;--accent:#74a6ff;--line:#29364f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% 0%,#173157 0,transparent 34%),var(--bg);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
+a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}.wrap{max-width:1160px;margin:auto;padding:0 24px}
+header{position:sticky;top:0;z-index:5;background:#090d17e8;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{display:flex;justify-content:space-between;align-items:center;min-height:72px;gap:20px}.brand{font-size:20px;font-weight:800;letter-spacing:-.6px}.brand em{font-style:normal;color:var(--accent)}
+.navlinks{display:flex;align-items:center;gap:25px}.navlinks>a:not(.btn){font-size:14px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #80adff;border-radius:11px;background:linear-gradient(125deg,#8bb4ff,#6299fa);padding:12px 18px;color:#071020;font-weight:750;cursor:pointer;transition:transform .15s}.btn:hover{transform:translateY(-2px)}.btn.secondary{background:#182740;color:var(--text);border-color:var(--line)}
+.hero{padding:105px 0 90px;text-align:center}.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#9bc1ff}
+h1{font-size:clamp(43px,6vw,76px);line-height:1.08;letter-spacing:-2.7px;margin:22px auto;max-width:880px}h1 span{color:#89b4ff}
+.lede{max-width:720px;margin:0 auto;color:var(--muted);font-size:20px}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin:32px 0 20px}.tiny{color:var(--muted);font-size:13px}
+section{padding:72px 0}.section-head{text-align:center;margin:0 auto 38px;max-width:740px}h2{font-size:clamp(28px,4vw,43px);line-height:1.18;letter-spacing:-1px;margin:12px 0}h3{font-size:19px;margin:0 0 9px}
+.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card,.demo,.price,.faq details{border:1px solid var(--line);background:linear-gradient(145deg,#141f32,#101827);border-radius:17px;padding:26px}
+.card .symbol{font-size:26px;margin-bottom:14px}.card p{margin:0;color:var(--muted);font-size:15px}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;padding:20px;text-align:left}
+.demo label{display:block;font-size:14px;font-weight:700;margin-bottom:10px}textarea{min-height:310px;resize:vertical;width:100%;background:#0b1220;border:1px solid #354563;border-radius:10px;padding:17px;color:var(--text);outline-color:var(--accent)}
+.report{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:#0b1220;border:1px solid #354563;border-radius:10px;padding:18px;min-height:310px;max-height:440px;overflow:auto}
+.demo .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+.note{font-size:12px;color:var(--muted)}
+.step-no{color:var(--accent);font-weight:800;font-size:14px}
+.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:770px;margin:auto}.price strong{font-size:38px}.price .period{color:var(--muted)}
+.price ul{padding-left:20px;color:var(--muted)}.price li{padding:4px 0}
+.faq{max-width:790px;margin:auto;display:grid;gap:12px}.faq details{padding:18px 22px}.faq summary{cursor:pointer;font-weight:650}.faq p{margin-bottom:0;color:var(--muted)}
+.cta{border:1px solid #35517b;background:linear-gradient(135deg,#1c3459,#101d33);border-radius:22px;padding:46px;text-align:center}.cta p{color:#c1cce0}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:760px){.navlinks>a:not(.btn){display:none}.navlinks{gap:8px}.navlinks .btn{padding:9px 11px;font-size:12px}.hero{padding:75px 0 55px}h1{letter-spacing:-1.8px}.lede{font-size:17px}.grid,.prices,.demo{grid-template-columns:1fr}.demo{padding:14px}textarea,.report{min-height:220px}.cta{padding:26px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#">⌁ Postmortem<em>AI</em></a><div class="navlinks"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#early-access" class="btn">Get early access ↗</a></div></nav></header>
+<main>
+<section class="hero wrap"><div class="eyebrow">BUILT FOR ENGINEERS WHO'VE BEEN ON CALL</div><h1>The incident is over.<br><span>The paperwork isn't.</span></h1><p class="lede">Turn messy incident notes into a clear, blameless postmortem draft in minutes. Spend less time writing reports and more time preventing the next outage.</p><div class="actions"><a class="btn" href="#early-access">Get early access ↗</a><a class="btn secondary" href="#demo">Try the interactive demo ↓</a></div><p class="tiny">For SRE, DevOps, and engineering teams · Human review always comes first</p></section>
+<section id="demo" class="wrap"><div class="section-head"><div class="eyebrow">INTERACTIVE PREVIEW</div><h2>From incident notes to a useful draft</h2><p class="muted">Try the local demo with fictional incident notes. AI generation isn't connected yet.</p></div><div class="demo"><div><label for="notes">Incident notes</label><textarea id="notes" spellcheck="false">14:30 — Deployment of payments-api v2.7 began
+14:33 — Error rate increased to 18%
+14:35 — On-call engineer acknowledged alert
+14:40 — Rolled back to v2.6
+14:45 — Error rate returned to baseline
+Impact — Payment requests intermittently failed for 12 minutes
+Suspected cause — New connection pool configuration</textarea><div class="toolbar"><button class="btn" id="generate" type="button">Generate preview →</button><span class="note">Runs in your browser</span></div></div><div><label for="report">Postmortem preview</label><div id="report" class="report" tabindex="0" aria-live="polite">Click “Generate preview” to turn the sample notes into a structured report.</div><div class="toolbar"><button class="btn secondary" id="copy" type="button">Copy draft</button><span id="copy-status" class="note"></span></div></div></div></section>
+<section id="features" class="wrap"><div class="section-head"><div class="eyebrow">FEATURES</div><h2>Useful incident documentation, without the blank page</h2></div><div class="grid">
+<article class="card"><div class="symbol">📝</div><h3>Structured reports</h3><p>Standardize summaries, impact, timeline, contributing factors, and action items.</p></article>
+<article class="card"><div class="symbol">🕒</div><h3>Timeline organization</h3><p>Turn scattered updates into a clear chronology teams can review.</p></article>
+<article class="card"><div class="symbol">🛡️</div><h3>Blameless language</h3><p>Focus on systems, decisions, learning, and prevention—not finger-pointing.</p></article>
+<article class="card"><div class="symbol">🔎</div><h3>Evidence-first</h3><p>Separate established facts from hypotheses and questions requiring follow-up.</p></article>
+<article class="card"><div class="symbol">✏️</div><h3>Human review</h3><p>Edit and approve every report before sharing it with your team.</p></article>
+<article class="card"><div class="symbol">📤</div><h3>Easy exports</h3><p>Planned Markdown and PDF exports for your existing documentation workflow.</p></article>
+</div></section>
+<section id="how" class="wrap"><div class="section-head"><div class="eyebrow">HOW IT WORKS</div><h2>Three steps to a review-ready report</h2></div><div class="grid"><article class="card"><div class="step-no">01 / ADD NOTES</div><h3>Paste the evidence</h3><p>Supply an incident timeline and sanitized notes.</p></article><article class="card"><div class="step-no">02 / GENERATE</div><h3>Draft the report</h3><p>Generate a structured postmortem with uncertainty called out.</p></article><article class="card"><div class="step-no">03 / REVIEW</div><h3>Publish with confidence</h3><p>Review, edit, and export a report your team can learn from.</p></article></div></section>
+<section id="pricing" class="wrap"><div class="section-head"><div class="eyebrow">EARLY PRICING CONCEPT</div><h2>Simple pricing for small engineering teams</h2><p class="muted">Illustrative plans under evaluation; no payments are being collected.</p></div><div class="prices"><div class="price"><h3>Free</h3><strong>₹0</strong><span class="period"> / month</span><ul><li>3 reports per month</li><li>Structured report drafts</li><li>Individual use</li></ul><a class="btn secondary" href="#early-access">Join the waitlist</a></div><div class="price"><h3>Team</h3><strong>₹1,999</strong><span class="period"> / month (proposed)</span><ul><li>Shared postmortem library</li><li>More reports and team collaboration</li><li>Export and workflow features</li></ul><a class="btn" href="#early-access">Request early access</a></div></div></section>
+<section id="faq" class="wrap"><div class="section-head"><div class="eyebrow">FAQ</div><h2>Questions before you join?</h2></div><div class="faq"><details><summary>Is this product available today?</summary><p>Not yet. This landing page is a concept preview; the production AI workflow, accounts, and payments are still being developed.</p></details><details><summary>Does AI determine the root cause?</summary><p>No. Possible causes should be marked as hypotheses until verified by engineers. Human review is required.</p></details><details><summary>Can I paste production logs here?</summary><p>Do not paste secrets, personal data, or confidential company logs. The preview is local, but the future product will require a documented security and data-handling model.</p></details><details><summary>Will it integrate with Slack, PagerDuty, or Jira?</summary><p>Those are candidate future integrations, subject to customer demand.</p></details></div></section>
+<section id="early-access" class="wrap"><div class="cta"><div class="eyebrow">EARLY ACCESS</div><h2>Spend less time writing postmortems</h2><p>Interested in being an early design partner? Reach out to the founder. Registration storage is not connected yet.</p><button class="btn" id="contact" type="button">Request early access ↗</button><p class="note">Contact address must be configured before launch.</p></div></section>
+</main><footer><div class="wrap"><span>© <span id="year"></span> PostmortemAI · Made for engineers</span><span>Concept preview · No production AI or payments yet</span></div></footer>
+<script>
+(function(){
+'use strict';
+document.getElementById('year').textContent=new Date().getFullYear();
+var reportEl=document.getElementById('report');
+function report(notes){
+var lines=notes.split(/\n/).map(function(x){return x.trim()}).filter(Boolean);
+var chronological=lines.filter(function(x){return /^(?:\d{1,2}:\d{2}|\[\d{1,2}:\d{2}\])/.test(x)});
+var impact=lines.find(function(x){return /^(impact|customer impact)\s*[:—-]/i.test(x)});
+var cause=lines.find(function(x){return /(suspected cause|possible cause|hypothesis)/i.test(x)});
+return 'INCIDENT POSTMORTEM — SAMPLE DRAFT\n\nSUMMARY\nAn operational incident was recorded. Confirm service and scope against authoritative telemetry.\n\nIMPACT\n'+(impact?impact.replace(/^impact\s*[:—-]\s*/i,''):'Impact has not been established. Confirm duration and affected users.')+'\n\nTIMELINE\n'+(chronological.length?chronological.map(function(x){return '• '+x}).join('\n'):'• No timestamped events were identified in the notes.')+'\n\nPOSSIBLE CONTRIBUTING FACTORS\n'+(cause?cause+'\nNote: This is unverified.':'No verified root cause supplied.')+'\n\nFOLLOW-UP ACTIONS\n• Verify the timeline against monitoring and deployment records.\n• Confirm customer impact.\n• Assign owners and deadlines for corrective actions.\n\nREVIEW STATUS\nDRAFT ONLY — generated locally from input text, without AI. Engineering review required.';
+}
+document.getElementById('generate').addEventListener('click',function(){
+var notes=document.getElementById('notes').value.trim();
+reportEl.textContent=notes?report(notes):'Add incident notes first.';
+});
+document.getElementById('copy').addEventListener('click',async function(){
+try{await navigator.clipboard.writeText(reportEl.textContent);document.getElementById('copy-status').textContent='Copied';}
+catch(e){document.getElementById('copy-status').textContent='Select the report text to copy';}
+});
+document.getElementById('contact').addEventListener('click',function(){
+alert('Early-access registration is not yet connected. The founder will enable a waitlist before launch.');
+});
+})();
+</script>
+</body></html>
