@@ -22,6 +22,12 @@ jobs:
       - name: Check required static site files
         run: |
           test -s index.html
+          test -s api/package.json
+          test -s api/host.json
+          python3 -m json.tool api/package.json > /dev/null
+          python3 -m json.tool api/host.json > /dev/null
+          node --check api/src/functions/waitlist.js
+          node --test api/test/*.test.cjs
           test -s staticwebapp.config.json
           python3 -m json.tool staticwebapp.config.json > /dev/null
           grep -qi '<html' index.html
@@ -40,6 +46,6 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WHITE_RIVER_0C4D3FA10 }}
           action: upload
           app_location: /
-          api_location: ''
+          api_location: api
           output_location: ''
           skip_app_build: true
