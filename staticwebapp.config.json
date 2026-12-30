@@ -6,5 +6,8 @@
   },
   "mimeTypes": {
     ".webmanifest": "application/manifest+json"
+  },
+  "platform": {
+    "apiRuntime": "node:20"
   }
 }
