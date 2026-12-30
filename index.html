@@ -30,7 +30,7 @@ section{padding:72px 0}.section-head{text-align:center;margin:0 auto 38px;max-wi
 .prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:770px;margin:auto}.price strong{font-size:38px}.price .period{color:var(--muted)}
 .price ul{padding-left:20px;color:var(--muted)}.price li{padding:4px 0}
 .faq{max-width:790px;margin:auto;display:grid;gap:12px}.faq details{padding:18px 22px}.faq summary{cursor:pointer;font-weight:650}.faq p{margin-bottom:0;color:var(--muted)}
-.cta{border:1px solid #35517b;background:linear-gradient(135deg,#1c3459,#101d33);border-radius:22px;padding:46px;text-align:center}.cta p{color:#c1cce0}
+.cta{border:1px solid #35517b;background:linear-gradient(135deg,#1c3459,#101d33);border-radius:22px;padding:46px;text-align:center}.cta p{color:#c1cce0}.signup{display:flex;flex-direction:column;max-width:510px;gap:13px;margin:24px auto 0;text-align:left}.signup label{font-size:14px;font-weight:700}.signup input[type=email]{width:100%;border:1px solid #58729d;border-radius:10px;background:#0b1220;color:var(--text);padding:13px 15px}.signup .consent{display:flex;align-items:flex-start;gap:10px;font-weight:400;color:#d0dbef}.signup .consent input{margin-top:5px;accent-color:var(--accent)}.signup button:disabled{opacity:.6;cursor:wait}.signup-status{min-height:1.6em;text-align:center!important}.bot-field{position:absolute;left:-9999px;opacity:0;pointer-events:none}
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:760px){.navlinks>a:not(.btn){display:none}.navlinks{gap:8px}.navlinks .btn{padding:9px 11px;font-size:12px}.hero{padding:75px 0 55px}h1{letter-spacing:-1.8px}.lede{font-size:17px}.grid,.prices,.demo{grid-template-columns:1fr}.demo{padding:14px}textarea,.report{min-height:220px}.cta{padding:26px}}
@@ -58,7 +58,7 @@ Suspected cause — New connection pool configuration</textarea><div class="tool
 <section id="how" class="wrap"><div class="section-head"><div class="eyebrow">HOW IT WORKS</div><h2>Three steps to a review-ready report</h2></div><div class="grid"><article class="card"><div class="step-no">01 / ADD NOTES</div><h3>Paste the evidence</h3><p>Supply an incident timeline and sanitized notes.</p></article><article class="card"><div class="step-no">02 / GENERATE</div><h3>Draft the report</h3><p>Generate a structured postmortem with uncertainty called out.</p></article><article class="card"><div class="step-no">03 / REVIEW</div><h3>Publish with confidence</h3><p>Review, edit, and export a report your team can learn from.</p></article></div></section>
 <section id="pricing" class="wrap"><div class="section-head"><div class="eyebrow">EARLY PRICING CONCEPT</div><h2>Simple pricing for small engineering teams</h2><p class="muted">Illustrative plans under evaluation; no payments are being collected.</p></div><div class="prices"><div class="price"><h3>Free</h3><strong>₹0</strong><span class="period"> / month</span><ul><li>3 reports per month</li><li>Structured report drafts</li><li>Individual use</li></ul><a class="btn secondary" href="#early-access">Join the waitlist</a></div><div class="price"><h3>Team</h3><strong>₹1,999</strong><span class="period"> / month (proposed)</span><ul><li>Shared postmortem library</li><li>More reports and team collaboration</li><li>Export and workflow features</li></ul><a class="btn" href="#early-access">Request early access</a></div></div></section>
 <section id="faq" class="wrap"><div class="section-head"><div class="eyebrow">FAQ</div><h2>Questions before you join?</h2></div><div class="faq"><details><summary>Is this product available today?</summary><p>Not yet. This landing page is a concept preview; the production AI workflow, accounts, and payments are still being developed.</p></details><details><summary>Does AI determine the root cause?</summary><p>No. Possible causes should be marked as hypotheses until verified by engineers. Human review is required.</p></details><details><summary>Can I paste production logs here?</summary><p>Do not paste secrets, personal data, or confidential company logs. The preview is local, but the future product will require a documented security and data-handling model.</p></details><details><summary>Will it integrate with Slack, PagerDuty, or Jira?</summary><p>Those are candidate future integrations, subject to customer demand.</p></details></div></section>
-<section id="early-access" class="wrap"><div class="cta"><div class="eyebrow">EARLY ACCESS</div><h2>Spend less time writing postmortems</h2><p>Interested in being an early design partner? Reach out to the founder. Registration storage is not connected yet.</p><button class="btn" id="contact" type="button">Request early access ↗</button><p class="note">Contact address must be configured before launch.</p></div></section>
+<section id="early-access" class="wrap"><div class="cta"><div class="eyebrow">EARLY ACCESS</div><h2>Spend less time writing postmortems</h2><p>Join the early-access waitlist. We will only use your email for PostmortemAI launch and research updates.</p><form id="waitlist-form" class="signup"><label for="signup-email">Work email</label><input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com" required><div class="bot-field" aria-hidden="true"><label for="signup-website">Website</label><input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off"></div><label class="consent"><input name="consent" type="checkbox" required><span>I agree to receive early-access communications about PostmortemAI.</span></label><button class="btn" id="signup-submit" type="submit">Join early-access waitlist →</button><p id="signup-status" class="note signup-status" role="status" aria-live="polite"></p></form><p class="note">No payment required. Please don't submit incident logs or confidential data.</p></div></section>
 </main><footer><div class="wrap"><span>© <span id="year"></span> PostmortemAI · Made for engineers</span><span>Concept preview · No production AI or payments yet</span></div></footer>
 <script>
 (function(){
@@ -80,8 +80,20 @@ document.getElementById('copy').addEventListener('click',async function(){
 try{await navigator.clipboard.writeText(reportEl.textContent);document.getElementById('copy-status').textContent='Copied';}
 catch(e){document.getElementById('copy-status').textContent='Select the report text to copy';}
 });
-document.getElementById('contact').addEventListener('click',function(){
-alert('Early-access registration is not yet connected. The founder will enable a waitlist before launch.');
+var waitlistForm=document.getElementById('waitlist-form');
+waitlistForm.addEventListener('submit',async function(event){
+event.preventDefault();
+var submit=document.getElementById('signup-submit');
+var status=document.getElementById('signup-status');
+if(!waitlistForm.reportValidity())return;
+submit.disabled=true;status.textContent='Submitting…';
+try{
+var res=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:waitlistForm.elements.email.value,website:waitlistForm.elements.website.value,consent:waitlistForm.elements.consent.checked})});
+var data=await res.json();
+status.textContent=data.message||'Unable to submit right now.';
+if(res.ok)waitlistForm.reset();
+}catch(e){status.textContent='Registration is unavailable right now. Please try again later.';}
+finally{submit.disabled=false;}
 });
 })();
 </script>
